@@ -95,6 +95,8 @@ public class CheckoutActivity extends AppCompatActivity {
     // The Google Pay button is a layout file – take the root view
     googlePayButton = layoutBinding.googlePayButton;
     try {
+      Log.e("logGooglePay", "try initialize Google PayButton");
+
       googlePayButton.initialize(
           ButtonOptions.newBuilder()
               .setAllowedPaymentMethods(PaymentsUtil.getAllowedPaymentMethods().toString()).build()
@@ -102,6 +104,7 @@ public class CheckoutActivity extends AppCompatActivity {
       googlePayButton.setOnClickListener(this::requestPayment);
     } catch (JSONException e) {
       // Keep Google Pay button hidden (consider logging this to your app analytics service)
+      Log.e("logGooglePay", "JSONException: " + e);
     }
   }
 

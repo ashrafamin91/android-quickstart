@@ -175,7 +175,64 @@ public class PaymentsUtil {
    * @throws JSONException if the JSON object is malformed.
    */
   public static JSONArray getAllowedPaymentMethods() throws JSONException {
-    return new JSONArray().put(getCardPaymentMethod());
+//    return new JSONArray().put(getCardPaymentMethod());
+    return getPaymentMethods(); // Test new Card + e-wallets
+  }
+
+  public static JSONArray getPaymentMethods() throws JSONException {
+    JSONArray paymentMethods = new JSONArray();
+
+    // Card Payment Method
+    JSONObject cardMethod = new JSONObject();
+    cardMethod.put("type", "CARD");
+    cardMethod.put("parameters", new JSONObject()
+            .put("allowedAuthMethods", new JSONArray().put("PAN_ONLY").put("CRYPTOGRAM_3DS"))
+            .put("allowedCardNetworks", new JSONArray().put("MASTERCARD").put("VISA"))
+            .put("assuranceDetailsRequired", true)
+    );
+    cardMethod.put("tokenizationSpecification", new JSONObject()
+            .put("type", "PAYMENT_GATEWAY")
+            .put("parameters", new JSONObject()
+                    .put("gateway", "molpay")
+                    .put("gatewayMerchantId", "molpay")
+            )
+    );
+    paymentMethods.put(cardMethod);
+
+    // ShopeePay E-wallet
+    JSONObject shopeePay = new JSONObject();
+    shopeePay.put("type", "EWALLET");
+    shopeePay.put("processingSpecification", new JSONObject()
+            .put("type", "SHOPEE_PAY")
+            .put("parameters", new JSONObject()
+                    .put("clientId", "rms-uat")
+                    .put("ewalletMerchantAccount", "rms-uat")
+                    .put("ewalletMerchantName", "Razer Merchant Services")
+                    .put("merchantExtId", "naery_Dev")
+                    .put("pspTransactionReference", "100384")
+                    .put("storeExtId", "naery_Dev")
+            )
+    );
+    paymentMethods.put(shopeePay);
+
+    // Touch 'n Go E-wallet
+    JSONObject tngPay = new JSONObject();
+    tngPay.put("type", "EWALLET");
+    tngPay.put("processingSpecification", new JSONObject()
+            .put("type", "TOUCH_N_GO")
+            .put("parameters", new JSONObject()
+                    .put("ewalletMerchantAccount", "217120000033045876753")
+                    .put("ewalletMerchantName", "Razer Merchant Services")
+                    .put("pspCallbackUrl", "https://sandbox-payment.fiuu.com/RMS/TNG-EWALLET-GooglePay/notification.php")
+                    .put("pspOrderExpiration", "1744181519728")
+                    .put("pspOrderMcc", "2741")
+                    .put("pspOrderTimestamp", "1744180919728")
+                    .put("pspTransactionReference", "100384")
+            )
+    );
+    paymentMethods.put(tngPay);
+
+    return paymentMethods;
   }
 
   /**
@@ -189,7 +246,8 @@ public class PaymentsUtil {
   public static JSONObject getIsReadyToPayRequest() {
     try {
       return getBaseRequest()
-          .put("allowedPaymentMethods", new JSONArray().put(getBaseCardPaymentMethod()));
+//          .put("allowedPaymentMethods", new JSONArray().put(getBaseCardPaymentMethod()));
+          .put("allowedPaymentMethods", getPaymentMethods());
     } catch (JSONException e) {
       return null;
     }
